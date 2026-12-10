@@ -1,0 +1,42 @@
+# Builds tonjie.so from the C glue (init.c), the C++ engine tonjie-cpp
+# (cpp/src) and the Rust engine tonjie-rs (rust), which cargo builds as a
+# static library. The configure script checks for cargo and rustc first.
+
+RUST_BUILD = rust-build
+STATLIB = $(RUST_BUILD)/target/release/libtonjie_rs.a
+
+CXX_STD = CXX17
+PKG_CPPFLAGS = -I.
+
+# Native libraries the Rust standard library needs. On macOS,
+# cargo rustc --release --lib -- --print native-static-libs reports
+# -lSystem -lc -lm; the linker adds libSystem (which provides libc and libm)
+# itself and warns about a duplicate -lSystem, so only -lc -lm are given.
+# Elsewhere the list is the usual one for a std only crate on Linux.
+PKG_LIBS = $(STATLIB) `if test "$$(uname -s)" = Darwin; then echo "-lc -lm"; \
+  else echo "-lgcc_s -lutil -lrt -lpthread -lm -ldl -lc"; fi`
+
+CPP_OBJECTS = cpp/src/engine.o cpp/src/fit.o cpp/src/linalg.o cpp/src/model.o \
+  cpp/src/newton.o cpp/src/proposal.o cpp/src/random.o cpp/src/scan.o \
+  cpp/src/status.o cpp/src/threads.o
+OBJECTS = init.o $(CPP_OBJECTS)
+
+.PHONY: all rust_clean
+
+all: $(SHLIB) rust_clean
+
+$(SHLIB): $(STATLIB)
+
+# CARGO_HOME stays inside the build tree so nothing is written to the home
+# directory; -j 2 follows the CRAN limit on cores; the crate has no
+# dependencies, so the build never needs the network.
+$(STATLIB):
+	PATH="$${PATH}:$${HOME}/.cargo/bin" && export PATH && \
+	CARGO_HOME="`pwd`/$(RUST_BUILD)/cargo" && export CARGO_HOME && \
+	cargo build -j 2 --release --offline --manifest-path=rust/Cargo.toml \
+	  --target-dir=$(RUST_BUILD)/target
+
+# The static library is linked into $(SHLIB); dropping the cargo tree keeps
+# the installed package small.
+rust_clean: $(SHLIB)
+	rm -Rf $(RUST_BUILD)

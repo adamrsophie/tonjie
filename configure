@@ -1,0 +1,38 @@
+#!/bin/sh
+# Checks for cargo and rustc before tonjie compiles its Rust engine, as asked
+# by CRAN's "Using Rust in CRAN packages". Writes no files.
+
+RUSTC_MIN_MINOR=63
+
+# Personal installations from rustup live in ~/.cargo/bin, which is often not
+# on the PATH. src/Makevars adds the same directory.
+PATH="${PATH}:${HOME}/.cargo/bin"
+if test -n "${USERPROFILE}" && command -v cygpath > /dev/null 2>&1; then
+  PATH="${PATH}:`cygpath -u "${USERPROFILE}"`/.cargo/bin"
+fi
+export PATH
+
+missing() {
+  echo "=================================================================="
+  echo "tonjie: $1 was not found or is too old."
+  echo "tonjie needs Cargo and rustc >= 1.${RUSTC_MIN_MINOR} to build its Rust engine."
+  echo "Install them with your system package manager, for example"
+  echo "  apt-get install cargo rustc    (Debian, Ubuntu)"
+  echo "  dnf install cargo              (Fedora)"
+  echo "or with rustup from https://rustup.rs/"
+  echo "=================================================================="
+  exit 1
+}
+
+command -v cargo > /dev/null 2>&1 || missing "cargo"
+command -v rustc > /dev/null 2>&1 || missing "rustc"
+
+echo "tonjie: using `cargo --version`"
+echo "tonjie: using `rustc --version`"
+
+rustc_minor=`rustc --version | sed -n 's/^rustc 1\.\([0-9][0-9]*\).*/\1/p'`
+if test -z "${rustc_minor}" || test "${rustc_minor}" -lt "${RUSTC_MIN_MINOR}"; then
+  missing "rustc >= 1.${RUSTC_MIN_MINOR}"
+fi
+
+exit 0
