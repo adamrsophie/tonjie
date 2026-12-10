@@ -1,0 +1,67 @@
+name: C++
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ubuntu-latest (GCC),         os: ubuntu-latest, cxx: g++}
+          - {name: ubuntu-latest (Clang),       os: ubuntu-latest, cxx: clang++}
+          - {name: macos-latest (Apple Clang),  os: macos-latest,  cxx: clang++}
+
+    env:
+      CXX: ${{ matrix.cxx }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake -S src/cpp -B build/cpp -DTONJIE_WERROR=ON -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build/cpp --parallel
+
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
+
+  sanitize:
+    name: ubuntu-latest (Clang, ASan and UBSan)
+    runs-on: ubuntu-latest
+
+    env:
+      CXX: clang++
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # AddressSanitizer in some Clang releases fails to start under the high
+      # mmap entropy of recent Ubuntu kernels; 28 bits is the documented workaround.
+      - name: Limit mmap randomization for ASan
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake -S src/cpp -B build/cpp -DTONJIE_WERROR=ON -DTONJIE_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build/cpp --parallel
+
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
