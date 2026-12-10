@@ -1,0 +1,19 @@
+[package]
+name = "tonjie-rs"
+version = "0.1.0-dev"
+edition = "2021"
+rust-version = "1.63"
+license = "GPL-3.0-or-later"
+authors = ["Adam R Sophie <adamrsophie@gmail.com>"]
+description = "Rust compute engine of tonjie: Bayesian splines and GAMs by independence Metropolis Hastings with a parallel prefix scan"
+repository = "https://github.com/adamrsophie/tonjie"
+publish = false
+
+[lib]
+name = "tonjie_rs"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+panic = "unwind"
