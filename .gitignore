@@ -1,0 +1,13 @@
+/documentation/
+/AGENTS.md
+/.omo/
+.DS_Store
+/src/rust/target/
+/build/
+*.o
+*.so
+*.dylib
+*.dll
+/src/rust-build/
+/tonjie_*.tar.gz
+*.Rcheck/

@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{R,r,Rmd,qmd,yml,yaml,md}]
+indent_size = 2
+
+# C++ engine sources follow src/cpp/.clang-format (Google style).
+[*.{cpp,hpp}]
+indent_size = 2
+
+# The C ABI header and C glue use 4 spaces; Rust follows rustfmt defaults.
+[*.{c,h,rs}]
+indent_size = 4
+
+[{Makefile,Makevars,Makevars.*,*.mk}]
+indent_style = tab
+
+# Verbatim license text uses trailing spaces as Markdown line breaks.
+[LICENSE.md]
+trim_trailing_whitespace = false
