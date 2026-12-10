@@ -1,0 +1,32 @@
+# Windows build of tonjie.dll; see Makevars for the layout. The Rust engine
+# targets x86_64-pc-windows-gnu so that it links with the Rtools toolchain.
+
+RUST_TARGET = x86_64-pc-windows-gnu
+RUST_BUILD = rust-build
+STATLIB = $(RUST_BUILD)/target/$(RUST_TARGET)/release/libtonjie_rs.a
+
+CXX_STD = CXX17
+PKG_CPPFLAGS = -I.
+
+# Native libraries the Rust standard library needs on this target.
+PKG_LIBS = $(STATLIB) -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
+
+CPP_OBJECTS = cpp/src/engine.o cpp/src/fit.o cpp/src/linalg.o cpp/src/model.o \
+  cpp/src/newton.o cpp/src/proposal.o cpp/src/random.o cpp/src/scan.o \
+  cpp/src/status.o cpp/src/threads.o
+OBJECTS = init.o $(CPP_OBJECTS)
+
+.PHONY: all rust_clean
+
+all: $(SHLIB) rust_clean
+
+$(SHLIB): $(STATLIB)
+
+$(STATLIB):
+	PATH="$${PATH}:$$(cygpath -u "$${USERPROFILE}")/.cargo/bin" && export PATH && \
+	CARGO_HOME="`pwd`/$(RUST_BUILD)/cargo" && export CARGO_HOME && \
+	cargo build -j 2 --release --offline --target=$(RUST_TARGET) \
+	  --manifest-path=rust/Cargo.toml --target-dir=$(RUST_BUILD)/target
+
+rust_clean: $(SHLIB)
+	rm -Rf $(RUST_BUILD)

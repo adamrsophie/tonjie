@@ -1,0 +1,27 @@
+Package: tonjie
+Type: Package
+Title: Bayesian Splines with Independent Rust and C++ Engines
+Version: 0.0.0.9000
+Authors@R: person("Adam R", "Sophie", email = "adamrsophie@gmail.com",
+    role = c("aut", "cre", "cph"))
+Description: Samples the posterior distribution of the coefficients of
+    Gaussian, Bernoulli and Poisson spline models whose smoothing parameters
+    are fixed. Draws come from a defensive Student t mixture proposal centered
+    at the posterior mode and are used both by independence Metropolis
+    Hastings, with an exact parallel prefix scan over the accept decisions,
+    and by self normalized importance sampling. Two independent compute
+    engines, one written in Rust and one in C++, implement the same
+    versioned specification behind one C interface, and the package tests
+    them against each other.
+License: GPL (>= 3)
+URL: https://github.com/adamrsophie/tonjie
+BugReports: https://github.com/adamrsophie/tonjie/issues
+Imports:
+    stats
+Suggests:
+    testthat (>= 3.0.0)
+SystemRequirements: C++17, Cargo (Rust's package manager), rustc (>= 1.63)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1
