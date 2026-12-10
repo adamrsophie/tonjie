@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@1.63
+      - uses: dtolnay/rust-toolchain@1.120
 
       - name: Run tests
         run: cargo test
